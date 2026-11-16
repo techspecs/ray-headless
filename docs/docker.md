@@ -6,7 +6,7 @@ Ray's subtitle server in a container: a web dashboard plus the Ray Developer API
 >
 > **No Docker?** The same server also installs straight on Linux, macOS or Windows: [Run the server without Docker](../README.md#run-the-server-without-docker).
 
-**On this page:** [Which image](#which-image-should-i-use) · [Quick start](#quick-start) · [Signing in](#signing-in) · [The dashboard](#the-dashboard) · [Browse folders](#browse-the-servers-folders) · [People and keys](#private-dashboard-people-and-keys) · [Where results are saved](#where-results-are-saved-and-library-mode) · [Watch folders](#watch-folders) · [Sonarr and Radarr](#sonarr-and-radarr) · [Audio tracks](#videos-with-several-audio-or-subtitle-tracks) · [Ray Cloud](#ray-cloud) · [Your devices](#use-your-devices-nearby-processing) · [Networking](#bridge-or-host-networking) · [Small servers](#ray-local-on-small-servers) · [One-shot mode](#one-shot-mode) · [Removing jobs](#removing-finished-jobs) · [Volumes](#volumes) · [PUID / PGID](#running-as-your-nas-user-puid-pgid-umask) · [GPU](#gpu-passthrough) · [Reverse proxies](#tls-and-reverse-proxies) · [Environment variables](#environment-variables) · [API](#api-and-ray-cli) · [Upgrading](#upgrading-from-an-earlier-image) · [Tags](#tags)
+**On this page:** [Which image](#which-image-should-i-use) · [Quick start](#quick-start) · [Signing in](#signing-in) · [The dashboard](#the-dashboard) · [Browse folders](#browse-the-servers-folders) · [People and keys](#private-dashboard-people-and-keys) · [Where results are saved](#where-results-are-saved-and-library-mode) · [Watch folders](#watch-folders) · [Sonarr and Radarr](#sonarr-and-radarr) · [Plex, Jellyfin, Emby and Silo](#plex-jellyfin-emby-and-silo) · [Your TV and phone](#watch-your-library-on-your-tv-and-phone) · [Audio tracks](#videos-with-several-audio-or-subtitle-tracks) · [Ray Cloud](#ray-cloud) · [Your devices](#use-your-devices-nearby-processing) · [Networking](#bridge-or-host-networking) · [Small servers](#ray-local-on-small-servers) · [One-shot mode](#one-shot-mode) · [Removing jobs](#removing-finished-jobs) · [Volumes](#volumes) · [PUID / PGID](#running-as-your-nas-user-puid-pgid-umask) · [GPU](#gpu-passthrough) · [Reverse proxies](#tls-and-reverse-proxies) · [Environment variables](#environment-variables) · [API](#api-and-ray-cli) · [Upgrading](#upgrading-from-an-earlier-image) · [Tags](#tags)
 
 ---
 
@@ -494,16 +494,16 @@ From a terminal: `ray-cli api connections add sonarr --folder /media/tv --langua
 
 ---
 
-## Plex, Jellyfin and Emby
+## Plex, Jellyfin, Emby and Silo
 
-Ray can watch your Plex, Jellyfin and Emby libraries and add subtitles to every new video, so they show up in the library like any other subtitle. This is **Homewide**. It is on by default; `RAY_ENABLE_HOMEWIDE=0` turns it off on this server.
+Ray can watch your Plex, Jellyfin, Emby and Silo libraries and add subtitles to every new video, so they show up in the library like any other subtitle. This is **HomeWide**. It is on by default; `RAY_ENABLE_HOMEWIDE=0` turns these servers off on this server (HomeWide's library for your TV and phone stays on, see [Turn it off](#turn-it-off)).
 
-Homewide works with this server's Ray account (**This server's Ray account** on **Create**). Until that account includes Homewide, Ray looks at no media server and makes no subtitles for them, and the **Servers** tab says what to get. Ray checks the account every 15 minutes, and once a minute while **Servers** is open.
+HomeWide's servers work with this server's Ray account (**This server's Ray account** on **Create**). Until that account includes HomeWide, Ray looks at no media server and makes no subtitles for them, and the **HomeWide servers** tab says what to get. Ray checks the account every 15 minutes, and once a minute while **HomeWide servers** is open.
 
 ### Connect a server
 
-1. Open **Servers** (owners only). Jellyfin and Emby servers on the server's network show up there by themselves: choose **Connect**. For Plex, choose **Sign in with Plex**. A server that isn't listed connects by its address (keep anything after the port, like `/jellyfin`).
-2. Finding servers by itself needs the container **directly on your network**: host networking (`network_mode: host`) or macvlan (Unraid br0, QNAP Bridge). On Docker's default bridge network (`-p 8787:8787`) **Servers** opens on **Add by address**: type the address you open the media server at, for example `http://192.168.1.50:8096`. Plex is found through your Plex account either way.
+1. Open **HomeWide servers** (owners only). Jellyfin and Emby servers on the server's network show up there by themselves: choose **Connect**. For Plex, choose **Sign in with Plex**. A server that isn't listed connects by its address (keep anything after the port, like `/jellyfin`).
+2. Finding servers by itself needs the container **directly on your network**: host networking (`network_mode: host`) or macvlan (Unraid br0, QNAP Bridge). On Docker's default bridge network (`-p 8787:8787`) **HomeWide servers** opens on **Add by address**: type the address you open the media server at, for example `http://192.168.1.50:8096`. Plex is found through your Plex account either way.
 3. Choose the libraries and the languages. New videos get subtitles from then on; **Subtitle what's already here** does the videos a library already has.
 
 Ray saves the subtitle next to the video when it can reach the video's folder (for Emby it must: mount the media folder in Ray's container, and pair the folders under the server's settings when Emby and Ray name them differently). Otherwise Plex and Jellyfin receive it from Ray. Ray never downloads your videos. Without the optional webhook, Ray looks for new videos every 5 minutes.
@@ -513,6 +513,83 @@ New videos are made the way this server's Ray account says: with Ray Cloud on a 
 **Connect each media server in one Ray only.** When the same Plex, Jellyfin or Emby server is connected in two Rays (two servers, or the Ray app and this container), both make subtitles for every new video, and Ray Cloud is used twice.
 
 Servers can also be set where the container starts, with `RAY_HOMEWIDE_SERVERS` (JSON) and each server's token in its own `RAY_HOMEWIDE_TOKEN_<NAME>` variable; `RAY_HOMEWIDE_EDITABLE=0` locks the list. `docker run --rm techspecs/ray:cpu ray-server --help` shows the format. From a terminal: `ray-cli api homewide` (servers and what they are doing) and `ray-cli api homewide sync` (look for new videos now).
+
+---
+
+## Watch your library on your TV and phone
+
+This server can also share your own films, shows, music, photos and home videos with Ray on your phone and TV (the Ray apps for Android, Android TV, iPhone, iPad and Apple TV), with the subtitles next to each video or inside it. This is **HomeWide's library**, and it is on by default: devices see only the folders you add, and only devices you approve can play.
+
+### Share your folders
+
+1. **Mount your media** into the container, for example `-v /volume1/video:/media`. Read-only (`:ro`) is enough for the library itself, which never changes anything in its folders. But the library shows only the subtitles next to each video or inside it, so to see the ones Ray makes there (from a watch folder, or for Plex, Jellyfin, Emby and Silo), mount the folder read-write.
+2. **Publish the library's port** beside the dashboard's: `-p 8788:8788` (or `- "8788:8788"` under `ports:` in compose). With host networking (`network_mode: host`) or macvlan there is nothing to publish. With host networking the library answers on every address of the NAS on its port, even when the dashboard stays on loopback: `RAY_LIBRARY=off` closes it.
+3. **Give the server a name:** your TV and phone show its host name, which on Docker's default bridge network and with macvlan is the container's id unless you set one with `--hostname living-room-nas` (`hostname:` in compose). With host networking it is the NAS's own name. `RAY_DEVICE_NAME` doesn't change this name.
+4. **Add the folders:** in the dashboard, open **HomeWide library** (owners only). Under **Folders**, in **Add a folder**, type the folder's path inside the container in **Folder on the server** (`/media/movies`, not the path on your NAS) or choose **Browse**, choose what it **Holds** (**Movies**, **Shows**, **Music**, **Photos** or **Home videos**), then choose **Add folder**. **Rescan** reads every folder again. Only folders mounted into the container can be added; Ray's own folders (`/config`, `/models` and Ray's folders in `/data`) can't.
+
+```yaml
+services:
+  ray-server:
+    image: techspecs/ray:cpu
+    hostname: living-room-nas        # the name your TV and phone show
+    ports:
+      - "8787:8787"
+      - "8788:8788"                  # HomeWide's library, for your TV and phone
+    volumes:
+      - /volume1/video:/media        # then add /media/movies, /media/shows... in HomeWide library
+```
+
+### Add your TV or phone
+
+With host networking or macvlan, Ray announces the library on your network: your TV and phone list the server by themselves, and **HomeWide library** says "Devices on your network can find this server." On Docker's default bridge network the announcement can't leave Docker, so devices don't list the server and **HomeWide library** says "Devices can't find this server by themselves yet.": add it by its address instead. With macvlan, Ray on the NAS itself doesn't list the server (a NAS can't reach its own macvlan containers). When the NAS's own Bonjour service keeps UDP port 5353 to itself, devices can't find the server either, and the log says `can't share the mDNS port 5353`: use macvlan then.
+
+1. When your TV or phone lists the server, choose it there. Otherwise, in Ray on the device, open **HomeWide** and type the NAS's address and the port, like `192.168.1.20:8788`: under **Add a server**, then **Pair** (Android and Android TV), or under **Add by address**, then **Connect** (iPhone, iPad and Apple TV). Use the NAS's IP address. With macvlan, type the container's own address (your NAS's container settings show it).
+2. The device shows a six-digit code. In the dashboard, **HomeWide library** shows "*name* wants to join" under **Devices** with the same code (the tab gets a dot while a device waits): choose **Approve code** when the codes match, or **Refuse**. A code lasts 10 minutes.
+3. Paired devices are listed under **Paired**. **Remove** takes one off: to use it again, pair it again from the device.
+
+Devices can join only from your home network, and play only from it until you turn on [Away from home](#away-from-home). Home means private addresses like `192.168.1.20` (and link-local and IPv6 unique-local ones). The `100.x` addresses of Tailscale and NetBird don't count, but a VPN that gives devices private addresses (Tailscale's own IPv6 ones too) does. `RAY_LIBRARY_PUBLIC=on` lets every address in. Behind a reverse proxy on the NAS, and with rootless Docker, Podman or Docker Desktop, every device can look like it's at home, so publish the library's port only where you trust who can reach it: pairing still asks you to approve each device.
+
+The paired devices, the folders and where each person stopped are kept in `/config`. Keep that volume: with a new one, every device has to pair again.
+
+### Seats: who watches uses one
+
+Sharing takes no seat while nobody watches. Each device that watches from the library uses a seat on this server's Ray account while it plays, the same pool as the desktop app:
+
+- **Devices signed in to your Ray account** watch at home with no pairing code, once the server is signed in to that account as the account owner (with `login` or in **This server's Ray account**). Ray checks each device with Ray's servers before it browses and before each stream. The server takes a seat only while a device watches from it and gives it back when the last one stops, so one server and two TVs watching use 3 seats.
+- **Devices paired with a code** don't sign in to Ray, but each still uses a seat of its own on the server's account while it watches: one server and two paired TVs watching use 3 seats. The server takes that seat when the device starts watching and gives it back about 45 seconds after it stops, when you remove the device, when sharing stops, before the server signs out and when it shuts down.
+- **So paired devices need the server signed in** to your Ray account as the account owner. While the server is signed out, paired devices can't browse or watch and are told to ask the person who shares the library to sign in, and **HomeWide library** says so too. While its sign-in is a member's, or one Ray's servers can't confirm (someone else signed in on it after you, say), no device can watch, and **HomeWide library** says why and what to do. Right after the server switches to another account, paired devices wait until Ray's servers confirm the new sign-in.
+- With no seat free, the device is told that every seat on the account is in use and to ask the person who shares the library; **HomeWide library** shows the account owner which devices hold them.
+
+### The library's port
+
+- Devices use **8788** unless you type another port. Ray never takes 8788 or 8789 for anything else. When another program on the NAS already uses 8788, publish another one, like `-p 8790:8788`, and type that port on the device (`192.168.1.20:8790`). The dashboard shows the port inside the container.
+- With host networking, Ray moves to the next free port up to **8798** (never 8789) when 8788 is taken, and the log says `port 8788 is taken, so HomeWide uses 8790`. Devices you added with 8788 can't reach it there. `RAY_LIBRARY_PORT` keeps one port instead: when it's taken as the server starts, devices can't connect until you free it and restart the container.
+- The NAS firewall, if it has one, must let your network in on that TCP port.
+
+### Away from home
+
+Away from home is off until you turn it on: in **HomeWide library**, under **Away from home**, choose **Turn on** (or set `RAY_LIBRARY_REMOTE=on` or `off` where the server starts, which hides the switch). Devices you paired at home can then play from anywhere, over an encrypted connection. Each one learns how to reach the server the next time it opens the library at home. Pairing never happens away from home.
+
+In a container, Ray's relay carries it: no port to publish and no router setting, only the server's own connection out to the internet. Ray also asks your router to open port **8789** (UPnP or NAT-PMP), but from Docker's default bridge network the router usually doesn't get that request, so **HomeWide library** says the relay carries it, then "Your router didn't open the port." with the reason. That is fine. When the router does open the port, devices away from home try it first, then Ray's relay.
+
+To use a port you forward yourself, publish `-p 8789:8789`, forward TCP 8789 on your router to the NAS (with macvlan, to the container's own address), and set `RAY_LIBRARY_REMOTE_ADDRESS` to the name or address devices use from outside, without a port (a dynamic DNS name, for example). Keep the same number on the router, the NAS and in the container (`RAY_LIBRARY_REMOTE_PORT` changes it). Ray's relay stays on for when that address doesn't answer: `RAY_HOMEWIDE_RELAY=off` turns it off.
+
+### When a device can't play a file
+
+Devices play most files as they are. When one can't, Ray converts the video while it plays: quickly when only the file type doesn't suit the device, with much more work when the video itself doesn't (its format, size or bit rate), which is slow on a small NAS. Ray converts two videos at a time (`RAY_LIBRARY_TRANSCODES`; `0` never converts). The converted pieces wait in `/data/homewide-cache`, up to 8 GB and always leaving 2 GB free on that drive (`RAY_LIBRARY_CACHE_MAX_GB`, `RAY_LIBRARY_CACHE_MIN_FREE_GB`, and `RAY_LIBRARY_CACHE_DIR` to keep them elsewhere).
+
+Ray looks up posters, backdrops, descriptions and ratings on Trakt, sending only titles, years and episode numbers. `RAY_LIBRARY_ONLINE_DETAILS=off` keeps all of it on the server.
+
+### Profiles and bringing in a library
+
+- **Profiles** in **HomeWide library** lists the people who play from the library, on any of your devices. A profile's age limit holds on every device, and only you change it there: pick **No age limit** or **Up to** a rating, and tick **Block unrated** (when it's offered) to hide what has no rating.
+- **Bring in a library** adds the folders of a Plex, Jellyfin or Emby server you connected in **HomeWide servers**, and what you've watched there. Nothing is copied, and nothing on that server changes. Its folders must be mounted into this container too.
+
+### Turn it off
+
+`RAY_LIBRARY=off` turns the library off and closes its port. `RAY_ENABLE_HOMEWIDE=0` turns off only the Plex, Jellyfin, Emby and Silo servers (and **Bring in a library** with them): the library stays on. `RAY_LIBRARY_ANNOUNCE=off` keeps it on but stops announcing it, so devices add it by its address.
+
+From scripts, owners use `/v1/library` with their API key: `GET /v1/library` (state, port, folders, away from home, what's playing), `POST /v1/library/folders`, `GET /v1/library/devices` and `POST /v1/library/devices/pairing/{id}/approve`. `docker run --rm techspecs/ray:cpu ray-server --help` lists every setting.
 
 ---
 
@@ -632,6 +709,7 @@ A computer's **Send to** (sending a whole file to another device) doesn't work w
 |---|---|---|
 | Dashboard | `http://SERVER-IP:8787/` (the port you published) | `http://SERVER-IP:8787/` (`ports:` is ignored) |
 | Finding your computers (Your devices, app sign-in) | type their addresses (or list them in `RAY_NEARBY_DEVICES`); for app sign-in also set `RAY_NEARBY_LAN_SUBNETS` | found by themselves |
+| Your TV and phone ([HomeWide's library](#watch-your-library-on-your-tv-and-phone)) | publish `-p 8788:8788` and add the server by its address | found by themselves |
 | Take work from your computers | not available | works (open TCP 8788-8798, UDP 8791) |
 | Two Ray servers on one machine | fine | each needs its own port; only one can take work |
 
@@ -819,7 +897,17 @@ The most useful ones. `docker run --rm techspecs/ray:cpu ray-server --help` list
 | `RAY_NEARBY_WORKER_SUBNETS` | unset | Other private networks whose computers may send work here. |
 | `RAY_DISABLE_NEARBY_FANOUT` | unset | `1` keeps every job on this server. Older images set it themselves: remove it to use your devices. |
 | `RAY_DEVICE_NAME` | unset | The name your Ray apps show for this server. Unset: the host name when they approve a sign-in (in a container, its id), and "Ray Server" plus what it runs on in their Use your devices lists. |
-| `RAY_ENABLE_HOMEWIDE` | on | `0`, `false`, `no` or `off` turns [Plex, Jellyfin and Emby](#plex-jellyfin-and-emby) (Homewide) off on this server. |
+| `RAY_ENABLE_HOMEWIDE` | on | `0`, `false`, `no` or `off` turns [Plex, Jellyfin, Emby and Silo](#plex-jellyfin-emby-and-silo) off on this server. HomeWide's library for your TV and phone stays on. |
+| `RAY_LIBRARY` | on | `off` turns [HomeWide's library](#watch-your-library-on-your-tv-and-phone) off and closes its port. |
+| `RAY_LIBRARY_PORT` | `8788` (or the next free one up to `8798`) | The port your TV and phone use. When set, Ray uses only that port. |
+| `RAY_LIBRARY_ANNOUNCE` | on | `off` stops announcing the library on your network (host networking or macvlan), so devices add it by its address. |
+| `RAY_LIBRARY_PUBLIC` | off | `on` lets devices join and play from any address, not only your home network. |
+| `RAY_LIBRARY_REMOTE` | the dashboard's choice (off at first) | `on` or `off` sets [Away from home](#away-from-home); the dashboard then can't change it. |
+| `RAY_LIBRARY_REMOTE_PORT` / `RAY_LIBRARY_REMOTE_ADDRESS` | `8789` / unset | A port you forward on your router yourself, and the name or address devices use from outside (no port). |
+| `RAY_HOMEWIDE_RELAY` | Ray's relay | `off` stops Ray's relay from carrying away from home, so devices reach the server only through your router. |
+| `RAY_LIBRARY_TRANSCODES` | `2` | How many videos Ray converts at once for devices that can't play them as they are, `0` to `8` (`0` never converts). |
+| `RAY_LIBRARY_CACHE_DIR` / `RAY_LIBRARY_CACHE_MAX_GB` / `RAY_LIBRARY_CACHE_MIN_FREE_GB` | `/data/homewide-cache` / `8` / `2` | Where converted videos wait, the most they may take, and what they always leave free on that drive. |
+| `RAY_LIBRARY_ONLINE_DETAILS` | on | `off` stops looking up posters, descriptions and ratings on Trakt. |
 | `RAY_HOMEWIDE_SERVERS` | unset | Media servers set where the container starts, as JSON; each token goes in its own `RAY_HOMEWIDE_TOKEN_<NAME>` variable. A server entry that can't work stops the server with a message. |
 | `RAY_HOMEWIDE_EDITABLE` | editable | `0` locks the media server list. |
 | `RAY_HOMEWIDE_PROCESSING` | `account` | How new videos are made: `account` (as the server's Ray account says), `local` or `cloud`. |
@@ -865,7 +953,13 @@ Pull the new image and recreate the container; `/config`, `/models` and `/data` 
 docker compose pull && docker compose up -d
 ```
 
-Coming from **4.0.16-beta.1**, note:
+Coming from **4.0.17-beta.1**, note:
+
+- **HomeWide's library for your TV and phone is on** after the update. Nothing is shared until an owner adds a folder in **HomeWide library**, and no device plays until you approve it. With Docker's default bridge network it can't be reached until you publish `-p 8788:8788`; with host networking it answers on port 8788 of the NAS. `RAY_LIBRARY=off` keeps it off. See [Watch your library on your TV and phone](#watch-your-library-on-your-tv-and-phone).
+- **Devices that watch use seats:** each TV or phone uses a seat on the server's Ray account while it watches, paired devices included, and paired devices need the server signed in as the account owner (see [Seats](#seats-who-watches-uses-one)).
+- **The Servers tab is now HomeWide servers**, and Silo joins Plex, Jellyfin and Emby. `RAY_ENABLE_HOMEWIDE=0` turns off only those servers now, not the library.
+
+Coming from **4.0.16-beta.1**, also note:
 
 - **Plex, Jellyfin and Emby (Homewide) and remote help are on** after the update. Neither does anything until an owner connects a media server or asks for remote help. To keep them off, set `RAY_ENABLE_HOMEWIDE=0` and `RAY_SUPPORT_SESSIONS=0`.
 - **Ray Cloud may ask you to confirm it once** on this server; Ray Cloud jobs wait meanwhile instead of failing, and nobody is signed out.
@@ -889,13 +983,13 @@ Coming from **4.0.15-beta.1 or earlier**, also note:
 ## Tags
 
 - `techspecs/ray:cpu`, `techspecs/ray:cuda`, `techspecs/ray:vulkan` - the latest release of each image.
-- `techspecs/ray:<version>-<variant>` (for example `4.0.17-beta.1-cpu`) - a fixed release you can pin.
+- `techspecs/ray:<version>-<variant>` (for example `4.0.18-beta.1-cpu`) - a fixed release you can pin.
 
 ---
 
 ## Notes
 
-- **Your seat:** one server = one seat, the same pool as the desktop app. The seat lives in `/config`: recreating the container keeps it, deleting the volume doesn't. Running many containers from *copies* of one `/config` uses more seats.
+- **Your seat:** one server = one seat, the same pool as the desktop app. The seat lives in `/config`: recreating the container keeps it, deleting the volume doesn't. Running many containers from *copies* of one `/config` uses more seats. Each TV or phone watching from [HomeWide's library](#seats-who-watches-uses-one) uses one more seat while it plays.
 - **Cold start:** the first job downloads what Ray needs into `/models` (several GB); progress shows in the Jobs list and `docker logs`.
 - **Health:** the image has a Docker health check on `/v1/health`.
 - **Telemetry:** crash reporting is on by default; `RAY_TELEMETRY=off` turns it off.

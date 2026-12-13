@@ -1,7 +1,8 @@
 # Ray headless - Docker Compose starter (a NAS or any always-on server)
 #
-# Most NAS boxes have no separate graphics card, so this uses the cpu image. It works
-# everywhere and is also the right one for integrated and Intel graphics.
+# Most NAS boxes have no separate graphics card, so this uses the cpu image. It is
+# also the right one for integrated and Intel graphics. Ray Local needs a processor that
+# supports AVX2 (check: grep avx2 /proc/cpuinfo); Ray Cloud works without it.
 # NVIDIA card? Use techspecs/ray:cuda and uncomment the "deploy" block below.
 # Separate AMD card on a Linux host? Use techspecs/ray:vulkan and uncomment "devices".
 #

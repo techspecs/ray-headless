@@ -21,7 +21,7 @@ Ray's subtitle server in a container: a web dashboard plus the Ray Developer API
 - The `cuda` image **needs `--gpus all` to start**. On a machine without an NVIDIA card, use `cpu`.
 - AMD graphics in Docker need a **Linux** host. On Windows or macOS Docker Desktop, use `cpu` (or the Ray desktop app, which uses the graphics card directly).
 - Ray Local doesn't use integrated or Intel graphics, so `cpu` is the right image there. With the `vulkan` image and `/dev/dri` passed in on Intel graphics, jobs may be refused instead of running on the processor.
-- Everything works on the processor too: a graphics card makes Ray Local faster, it is not required. No graphics card, but a PC with one on your network? The server can [use your devices](#use-your-devices-nearby-processing).
+- Ray Local works on the processor too: a graphics card makes it faster, it is not required. With every image, the processor must [support AVX2](nas-install.md#can-your-nas-run-ray-local). No graphics card, but a PC with one on your network? The server can [use your devices](#use-your-devices-nearby-processing).
 
 ---
 
@@ -734,6 +734,7 @@ On the bridge network, set `RAY_DEVICE_NAME` (or `hostname:`) so Ray on your com
 
 Before each job Ray Local checks whether this server can run the quality you picked **right now**:
 
+- **A processor with AVX2.** Without it no Ray Local quality runs, with or without a graphics card ([check yours](nas-install.md#can-your-nas-run-ray-local)). Ray Cloud, [your devices](#use-your-devices-nearby-processing) and the library don't need it.
 - **Free memory, not total memory.** A 16 GB NAS with 3 GB free counts as a 3 GB machine. With ZFS (TrueNAS SCALE, Proxmox, Unraid with ZFS) the ZFS cache can hold most of the memory and doesn't count as free: cap it in the host's ZFS settings if Ray Local keeps saying there isn't enough memory. Don't set a container memory limit below the free memory.
 - **Graphics.** A separate graphics card is used when the container can reach it. Integrated and Intel graphics are not: Ray Local runs on the processor there. `RAY_LOCAL_PROCESSOR=cpu` makes Ray Local always use the processor.
 
@@ -743,6 +744,7 @@ When the quality you picked doesn't fit but a lighter one does, the job runs the
 |---|---|
 | `free_memory` | Pick a lighter quality, free up memory (see the ZFS note), or use Ray Cloud. |
 | `graphics` | Close other apps that use the graphics card, use the `cpu` image for integrated or Intel graphics, fix the device access the log names, or use Ray Cloud. |
+| `processor` | The processor doesn't support AVX2. Use Ray Cloud or [your devices](#use-your-devices-nearby-processing). In a virtual machine, set the processor type to host if the computer it runs on supports AVX2. |
 | `unsupported` | Use Ray Cloud, or try again later. |
 
 A watch folder or connection with **Use Ray Cloud if Ray Local can't** continues in Ray Cloud instead of failing, and [your devices](#use-your-devices-nearby-processing) can make the subtitles when this server can't.

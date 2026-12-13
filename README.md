@@ -28,7 +28,7 @@ Run **Ray's subtitle server** on a NAS, home server or any always-on box - the s
 
 ## Get running in 3 steps
 
-No graphics card needed - this uses the `cpu` image, which runs on any computer with Docker and a 64-bit Intel or AMD processor. The images don't run on ARM, such as a Raspberry Pi or a NAS with an ARM processor; on a Mac with Apple silicon, [run the server without Docker](#run-the-server-without-docker) instead. (NVIDIA or AMD card? See [Pick your image](#pick-your-image). No Docker? See [Run the server without Docker](#run-the-server-without-docker).)
+No graphics card needed - this uses the `cpu` image, which runs on a computer with Docker and a 64-bit Intel or AMD processor. Making subtitles on the server itself (Ray Local) also needs a processor that supports **AVX2**, which many small NAS boxes don't have; Ray Cloud, your PC making the subtitles and the library work without it ([check yours](docs/nas-install.md#can-your-nas-run-ray-local)). The images don't run on ARM, such as a Raspberry Pi or a NAS with an ARM processor; on a Mac with Apple silicon, [run the server without Docker](#run-the-server-without-docker) instead. (NVIDIA or AMD card? See [Pick your image](#pick-your-image). No Docker? See [Run the server without Docker](#run-the-server-without-docker).)
 
 **1. Start the server.** First make a folder for Ray with a `media` folder inside it, and put your videos (or a test video) in `media`. Then open a terminal in the Ray folder and run the command there: `$PWD` is the folder you're in, so Ray reads videos from `media` and saves finished subtitles to an `out` folder next to it.
 
@@ -137,13 +137,13 @@ Then open **`http://SERVER-IP:8787/`** and sign in as in [step 3 above](#get-run
 | **Separate AMD graphics card** (Linux host) | `techspecs/ray:vulkan` | `--device /dev/dri --device /dev/kfd` |
 | **Integrated graphics** (most NAS boxes and mini PCs), **Intel graphics**, **no graphics card**, or **not sure** | `techspecs/ray:cpu` | *(none)* |
 
-The `cuda` image **requires `--gpus all`** to start. Ray Local doesn't use integrated or Intel graphics, so `cpu` is the right image there. No graphics card, but a PC with one next to the NAS? Let the server [use your devices](docs/docker.md#use-your-devices-nearby-processing).
+The `cuda` image **requires `--gpus all`** to start. Ray Local doesn't use integrated or Intel graphics, so `cpu` is the right image there. With every image, Ray Local needs a processor that [supports AVX2](docs/nas-install.md#can-your-nas-run-ray-local). No graphics card, but a PC with one next to the NAS? Let the server [use your devices](docs/docker.md#use-your-devices-nearby-processing).
 
 ---
 
 ## Run the server without Docker
 
-The same server, dashboard and `ray-cli` as the Docker image, installed straight on **Linux** (x64), **macOS** (Apple silicon) or **Windows** (x64).
+The same server, dashboard and `ray-cli` as the Docker image, installed straight on **Linux** (x64), **macOS** (Apple silicon) or **Windows** (x64). On Linux and Windows, Ray Local needs a processor that [supports AVX2](docs/nas-install.md#can-your-nas-run-ray-local), as in Docker.
 
 **Which download is which:**
 

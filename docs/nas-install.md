@@ -14,13 +14,23 @@ When you're finished you'll have:
 
 ## What you'll need
 
-- A NAS or server with a **64-bit Intel or AMD processor** that can run **Docker** (containers). Synology DSM 7.2 or later has **Container Manager**; DSM 6.2 can use the Docker package and the terminal command in step 4. QNAP, Unraid and TrueNAS SCALE also work. Ray doesn't run on NAS boxes with an ARM processor yet; your NAS maker's specification page names the processor.
+- A NAS or server with a **64-bit Intel or AMD processor** that can run **Docker** (containers). To make subtitles on the NAS itself (**Ray Local**), the processor must also support **AVX2**, and many small NAS boxes don't: [check yours](#can-your-nas-run-ray-local). Synology DSM 7.2 or later has **Container Manager**; DSM 6.2 can use the Docker package and the terminal command in step 4. QNAP, Unraid and TrueNAS SCALE also work. Ray doesn't run on NAS boxes with an ARM processor yet; your NAS maker's specification page names the processor.
 - About **10 GB of free space** for what Ray downloads the first time.
 - Your **Ray account** (the same one you use in the Ray app).
 - Handy: **Ray open on a Windows PC or Mac** on the same network, signed in to your Ray account, to connect the NAS to that account with one approval. (Without one, an emailed code does it.)
 - Your NAS's **IP address** on your network, like `192.168.1.50`. Your NAS's control panel shows it (Synology: Control Panel > Network > Network Interface; QNAP: Control Panel > Network & Virtual Switch; Unraid: top of the dashboard), and so does your router's list of devices.
 
 > Most NAS boxes have no graphics card Ray can use, so this guide uses the **`cpu`** image, which needs no graphics card. Have an NVIDIA card or a separate AMD card in the box? See [GPU acceleration](#gpu-acceleration). Have a PC with a graphics card on your network? See [Use your PC's graphics card](#use-your-pcs-graphics-card-your-devices).
+
+### Can your NAS run Ray Local?
+
+Ray Local needs a processor that supports **AVX2**, in every quality and also with a graphics card. Many low-power Celeron and Pentium processors don't have it, even recent ones: the Celeron J3355, J4025, J4125, N5105 and J6412 don't, an Intel N100 does. To check, run this on the NAS over SSH ([step 1](#step-1---open-a-terminal-on-your-nas) shows how to open a terminal):
+
+```sh
+grep -q avx2 /proc/cpuinfo && echo "AVX2: yes" || echo "AVX2: no"
+```
+
+**AVX2: no?** Ray still runs on the NAS: the dashboard, [Ray Cloud](#use-ray-cloud), [your PC making the subtitles](#use-your-pcs-graphics-card-your-devices) and the [library on your TV and phone](docker.md#watch-your-library-on-your-tv-and-phone) don't need it. Watch folders, Sonarr and Radarr work too when Ray Cloud or your PC makes the subtitles.
 
 ---
 
@@ -108,7 +118,7 @@ What the lines mean:
 
 | Line | Meaning |
 |---|---|
-| `image: techspecs/ray:cpu` | The Ray image for any NAS with an Intel or AMD processor; no graphics card needed. |
+| `image: techspecs/ray:cpu` | The Ray image for a NAS with a 64-bit Intel or AMD processor; no graphics card needed. Ray Local also [needs AVX2](#can-your-nas-run-ray-local). |
 | `"8787:8787"` | The dashboard's port. Only change the **first** number, if 8787 is taken (see [Using a different port](#using-a-different-port)). |
 | `PUID` / `PGID` / `UMASK` | Who owns the files Ray writes (see [File ownership](#file-ownership--permissions)). |
 | `ray-config`, `ray-models`, `ray-data` | Ray's own storage: your sign-in and settings, what it downloads, working data. **Keep them.** |
@@ -566,6 +576,10 @@ The first job downloads what Ray needs (several GB) into `/models`. It happens o
 
 Ray looks at the memory that is **free** right now, not the total. Pick a lighter quality (Moonlight), close other apps, or use [Ray Cloud](#use-ray-cloud) (watch folders: **Use Ray Cloud if Ray Local can't**). With ZFS (TrueNAS SCALE, Unraid with ZFS) the ZFS cache can hold most of the memory: limit it in the NAS's ZFS settings. With integrated or Intel graphics, use the `cpu` image.
 
+### "Ray Local can't run on this server's processor"
+
+The processor doesn't support AVX2, so no Ray Local quality runs on this NAS, and a graphics card doesn't change that. The job names the processor. Use [Ray Cloud](#use-ray-cloud) or [your PC](#use-your-pcs-graphics-card-your-devices) instead. If Ray runs in a virtual machine, the machine may be hiding AVX2: if the computer it runs on supports AVX2, set the virtual machine's processor type to **host**.
+
 ### My PC doesn't show up in Your devices
 
 On the normal (bridge) network the NAS can't search by itself: type the PC's address under **Your computer's address** and choose **Find**. On the PC, Ray must be open (4.0.15 or later) with **Available to Nearby devices** on, and on Windows the network must be **Private**. Keep the NAS clock right: Ray ignores device messages more than 5 minutes off.
@@ -582,7 +596,7 @@ It's off until an owner turns it on in **People** (or sets `RAY_APP_SIGNIN`). Ra
 
 ## GPU acceleration
 
-The `cpu` image works on any Intel or AMD processor, with no graphics card. For more speed on a box with a supported graphics card:
+The `cpu` image needs no graphics card. With any image, Ray Local needs a processor that [supports AVX2](#can-your-nas-run-ray-local). For more speed on a box with a supported graphics card:
 
 - **NVIDIA:** use `techspecs/ray:cuda` and pass the card through. In compose:
 
@@ -598,5 +612,5 @@ The `cpu` image works on any Intel or AMD processor, with no graphics card. For 
 
   On Unraid, install the **Nvidia Driver** plugin, then follow its instructions for the container: add `--runtime=nvidia` under **Extra Parameters** and a variable `NVIDIA_VISIBLE_DEVICES` set to `all` (or your card's id).
 - **A separate AMD graphics card (Linux host):** use `techspecs/ray:vulkan` and add `devices: ["/dev/dri:/dev/dri", "/dev/kfd:/dev/kfd"]` (`/dev/kfd` lets Sunlight separate voices from the background sound). With `PUID` / `PGID`, Ray adds the devices' groups by itself.
-- **Integrated graphics or Intel graphics** (most NAS boxes, Ryzen with Radeon Graphics, Intel N100, Intel Arc): stay on the `cpu` image. Ray Local runs on the processor there.
+- **Integrated graphics or Intel graphics** (most NAS boxes, Ryzen with Radeon Graphics, Intel N100, Intel Arc): stay on the `cpu` image. Ray Local runs on the processor there, if it [supports AVX2](#can-your-nas-run-ray-local): an Intel N100 does, a Celeron J4125 doesn't.
 - **No graphics card, but a PC with one?** See [Use your PC's graphics card](#use-your-pcs-graphics-card-your-devices).

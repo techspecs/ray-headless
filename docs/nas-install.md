@@ -30,7 +30,12 @@ Ray Local needs a processor that supports **AVX2**, in every quality and also wi
 grep -q avx2 /proc/cpuinfo && echo "AVX2: yes" || echo "AVX2: no"
 ```
 
-**AVX2: no?** Ray still runs on the NAS: the dashboard, [Ray Cloud](#use-ray-cloud), [your PC making the subtitles](#use-your-pcs-graphics-card-your-devices) and the [library on your TV and phone](docker.md#watch-your-library-on-your-tv-and-phone) don't need it. Watch folders, Sonarr and Radarr work too when Ray Cloud or your PC makes the subtitles.
+On Windows, or before you buy a NAS, look up the processor on its maker's website instead: Intel lists AVX2 under **Instruction Set Extensions**.
+
+**AVX2: no?** Ray still runs on the NAS: the dashboard, [Ray Cloud](#use-ray-cloud), [your PC making the subtitles](#use-your-pcs-graphics-card-your-devices) and the [library on your TV and phone](docker.md#watch-your-library-on-your-tv-and-phone) don't need it. Watch folders, Sonarr and Radarr work too when Ray Cloud or your PC makes the subtitles. Two limits:
+
+- Your PC only takes jobs that make subtitles. To ReTime or translate a subtitle you already have, use Ray Cloud.
+- Making subtitles and burning them into the video in one job always runs on Ray Local on the NAS, so it needs AVX2.
 
 ---
 
@@ -425,7 +430,7 @@ Most NAS boxes have no graphics card, but your PC might. Ray on the NAS can send
    - With the normal compose file (Docker's **bridge** network), the NAS can't search your network by itself: type the PC's address under **Your computer's address** and choose **Find**. (Or add `RAY_NEARBY_DEVICES: "192.168.1.20"` to the compose file.)
    - With **host networking** (below), your PC shows up under **Found on your network** by itself.
 3. Choose **Use this computer** (step 3 of 3). **On the PC**, a box called **Allow Ray Nearby?** appears: tick **Always allow this device** (otherwise the approval ends when the PC restarts) and choose **Allow**. Didn't see it? Choose **Ask again**.
-4. Choose where jobs run: **My computers when free** is a good start (the NAS uses your PC when it's free, and does the job itself otherwise).
+4. Choose where jobs run: **My computers when free** is a good start (the NAS uses your PC when it's free, and does the job itself otherwise). If the NAS [can't run Ray Local](#can-your-nas-run-ray-local), choose **Only my computers**: jobs then wait until your PC is free.
 
 The **New here? Take the one-minute tour** link on the tab walks through it.
 
@@ -578,7 +583,7 @@ Ray looks at the memory that is **free** right now, not the total. Pick a lighte
 
 ### "Ray Local can't run on this server's processor"
 
-The processor doesn't support AVX2, so no Ray Local quality runs on this NAS, and a graphics card doesn't change that. The job names the processor. Use [Ray Cloud](#use-ray-cloud) or [your PC](#use-your-pcs-graphics-card-your-devices) instead. If Ray runs in a virtual machine, the machine may be hiding AVX2: if the computer it runs on supports AVX2, set the virtual machine's processor type to **host**.
+The processor doesn't support AVX2, so no Ray Local quality runs on this NAS, and a graphics card doesn't change that. Use [Ray Cloud](#use-ray-cloud) instead, or [your PC](#use-your-pcs-graphics-card-your-devices) for jobs that make subtitles. If Ray runs in a virtual machine, the machine may be hiding AVX2: if the computer it runs on supports AVX2, set the virtual machine's processor type to **host**.
 
 ### My PC doesn't show up in Your devices
 

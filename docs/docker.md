@@ -744,7 +744,7 @@ When the quality you picked doesn't fit but a lighter one does, the job runs the
 |---|---|
 | `free_memory` | Pick a lighter quality, free up memory (see the ZFS note), or use Ray Cloud. |
 | `graphics` | Close other apps that use the graphics card, use the `cpu` image for integrated or Intel graphics, fix the device access the log names, or use Ray Cloud. |
-| `processor` | The processor doesn't support AVX2. Use Ray Cloud or [your devices](#use-your-devices-nearby-processing). In a virtual machine, set the processor type to host if the computer it runs on supports AVX2. |
+| `processor` | The processor doesn't support AVX2. Use Ray Cloud, or [your devices](#use-your-devices-nearby-processing) for jobs that create subtitles. In a virtual machine, set the processor type to host if the computer it runs on supports AVX2. |
 | `unsupported` | Use Ray Cloud, or try again later. |
 
 A watch folder or connection with **Use Ray Cloud if Ray Local can't** continues in Ray Cloud instead of failing, and [your devices](#use-your-devices-nearby-processing) can make the subtitles when this server can't.

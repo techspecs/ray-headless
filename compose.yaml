@@ -2,7 +2,8 @@
 #
 # Most NAS boxes have no separate graphics card, so this uses the cpu image. It is
 # also the right one for integrated and Intel graphics. Ray Local needs a processor that
-# supports AVX2 (check: grep avx2 /proc/cpuinfo); Ray Cloud works without it.
+# supports AVX2 ("grep -c avx2 /proc/cpuinfo" prints 0 if yours doesn't). Ray Cloud works
+# without it.
 # NVIDIA card? Use techspecs/ray:cuda and uncomment the "deploy" block below.
 # Separate AMD card on a Linux host? Use techspecs/ray:vulkan and uncomment "devices".
 #
